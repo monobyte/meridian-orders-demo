@@ -15,11 +15,15 @@ test('payments arriving one at a time settle the order', async () => {
   assert.equal(order.status, 'settled');
 });
 
-test('payments arriving together settle the order', async () => {
+test('overlapping payments preserve every update', async () => {
   await createOrder('ord-2', 1);
-  await Promise.all(
+  const paidTotals = await Promise.all(
     Array.from({ length: 10 }, () => applyPayment('ord-2', 0.1)),
   );
+
+  // All calls are started before any is awaited, forcing the shared-order
+  // arrivals to overlap; each persisted update must appear exactly once.
+  assert.deepEqual(paidTotals, [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);
   const order = await getOrder('ord-2');
   assert.equal(order.paid, 1);
   assert.equal(order.status, 'settled');
