@@ -1,0 +1,10 @@
+{
+  "name": "meridian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small orders API. Order totals drift by a cent when payments arrive together.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
